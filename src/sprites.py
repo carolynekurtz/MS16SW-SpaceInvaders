@@ -8,12 +8,12 @@ from .settings import (
     SCREEN_WIDTH,
     SPRINGREEN,
     WHITE,
+    load_sound,
 )
-
 
 class Edge(pygame.sprite.Sprite):
     """
-    Estrutura criada para facilitar a anÃ¡lise de colisÃµes com as bordas.
+    Estrutura criada para facilitar a análise de colisões com as bordas.
     """
 
     def __init__(self, width, height, x, y):
@@ -22,8 +22,8 @@ class Edge(pygame.sprite.Sprite):
 
         width: largura da borda.
         height: altura da borda.
-        x: posiÃ§Ã£o no eixo x.
-        y: posiÃ§Ã£o no eixo y.
+        x: posição no eixo x.
+        y: posição no eixo y.
         """
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.Surface((width, height))
@@ -35,14 +35,14 @@ class Edge(pygame.sprite.Sprite):
 
 class Block(pygame.sprite.Sprite):
     """
-    ResponsÃ¡vel por criar barreiras que protegem a nave.
+    Responsável por criar barreiras que protegem a nave.
     """
 
     def __init__(self, color = WHITE, size = 10):
         """
         Cria cada bloco com uma determinada cor e tamanho.
 
-        color: cor que o bloco terÃ¡.
+        color: cor que o bloco terá.
         size: tamanho de cada quadrado.
         """
         pygame.sprite.Sprite.__init__(self)
@@ -62,10 +62,10 @@ class Ship(pygame.sprite.Sprite):
         """
         Cria uma nave.
 
-        path: caminho onde estÃ¡ a imagem que representa a nave.
-        pos_x: posiÃ§Ã£o inicial da nave no eixo x.
-        pos_y: posiÃ§Ã£o inicial da nave no eixo y.
-        speed: velocidade que a nave se deslocarÃ¡. Por padrÃ£o ela Ã© 5px.
+        path: caminho onde está a imagem que representa a nave.
+        pos_x: posição inicial da nave no eixo x.
+        pos_y: posição inicial da nave no eixo y.
+        speed: velocidade que a nave se deslocarÃ¡. Por padrão ela é 5px.
         """
         pygame.sprite.Sprite.__init__(self)
         self.__initial_position = (pos_x, pos_y)
@@ -78,9 +78,9 @@ class Ship(pygame.sprite.Sprite):
         self.speed = speed
         # A nave inicia com 3 vidas
         self.lifes = 3
-        # Sons que a nave possui quando atira ou quando Ã© atingida
-        self.__sound_shot = pygame.mixer.Sound(DIRECTORY + "/assets/sounds/shoot.wav")
-        self.__ship_explosion = pygame.mixer.Sound(DIRECTORY + "/assets/sounds/shipexplosion.wav")
+        # Sons que a nave possui quando atira ou quando são atingida
+        self.__sound_shot = load_sound(DIRECTORY + "/assets/sounds/shoot.wav")
+        self.__ship_explosion = load_sound(DIRECTORY + "/assets/sounds/shipexplosion.wav")
 
     def initial_position(self):
         """
@@ -91,10 +91,10 @@ class Ship(pygame.sprite.Sprite):
 
     def die(self):
         """
-        Assim que a nave Ã© atingida esse mÃ©todo Ã© chamado para realizar as devidas
-        aÃ§Ãµes que sÃ£o necessÃ¡rias.
-        As aÃ§Ãµes sÃ£o: reproduzir o som de explosÃ£o definido na construÃ§Ã£o do objeto,
-        retornar a nave Ã  posiÃ§Ã£o inicial e reduzir a sua quantidade de vidas.
+        Assim que a nave é atingida esse método é chamado para realizar as devidas
+        ações que são necessárias.
+        As ações são: reproduzir o som de explosão definido na construção do objeto,
+        retornar a nave á posição inicial e reduzir a sua quantidade de vidas.
         """
         self.__ship_explosion.play()
         self.initial_position()
@@ -102,8 +102,8 @@ class Ship(pygame.sprite.Sprite):
 
     def shoot(self):
         """
-        MÃ©todo que permite a nave atirar.
-        Ao ser chamado Ã© liberado o som de tiro e criado um projÃ©til.
+        Método que permite a nave atirar.
+        Ao ser chamado é liberado o som de tiro e criado um projétil.
         """
         self.__sound_shot.play()
         bullet = Bullet(self.rect.midtop, 1)
@@ -111,21 +111,21 @@ class Ship(pygame.sprite.Sprite):
 
     def update(self, *args):
         """
-        MÃ©todo que realiza a atualizaÃ§Ã£o da posiÃ§Ã£o da nave Ã  medida que o
+        Método que realiza a atualização da posição da nave á medida que o
         jogador a movimenta.
         """
-        # Se estiver pressionando o botÃ£o da seta da direita
+        # Se estiver pressionando o botão da seta da direita
         if pygame.key.get_pressed()[pygame.K_RIGHT]:
             if self.rect.right < (SCREEN_WIDTH - self.speed):
                 self.rect.x += self.speed
-        # Se estiver pressionando o botÃ£o da seta da esquerda
+        # Se estiver pressionando o botã£o da seta da esquerda
         elif pygame.key.get_pressed()[pygame.K_LEFT]:
             if self.rect.left > self.speed:
                 self.rect.x -= self.speed
 
     def __str__(self):
         """
-        RepresentaÃ§Ã£o textual do objeto, indicando a sua posiÃ§Ã£o atual.
+        Representação textual do objeto, indicando a sua posição atual.
         """
         return "Ship in (%s, %s)" % (self.rect.x, self.rect.y)
 
@@ -137,11 +137,11 @@ class Invader(pygame.sprite.Sprite):
 
     def __init__(self, sprite, pos_x, pos_y, speed = 1):
         """
-        MÃ©todo responsÃ¡vel por criar cada invasor.
+        Método responsável por criar cada invasor.
 
         sprite: imagem que representa cada invasor.
-        pos_x: posiÃ§Ã£o inicial do invasor no eixo x.
-        pos_y: posiÃ§Ã£o inicial do invasor no eixo y.
+        pos_x: posição inicial do invasor no eixo x.
+        pos_y: posição inicial do invasor no eixo y.
         speed: velocidade em que cada objeto se movimenta.
         """
         pygame.sprite.Sprite.__init__(self)
@@ -153,7 +153,7 @@ class Invader(pygame.sprite.Sprite):
 
     def shoot(self):
         """
-        MetÃ³do que permite cada invasor disparar.
+        Metódo que permite cada invasor disparar.
         """
         bullet = Bullet(self.rect.midtop, -1, speed = 4, color = RED)
         return bullet
@@ -166,19 +166,19 @@ class Invader(pygame.sprite.Sprite):
 
     def down_invader(self):
         """
-        MÃ©todo que movimenta as sprites ao longo do eixo y.
+        Método que movimenta as sprites ao longo do eixo y.
         """
         self.rect.y += 20
 
     def update(self, direction):
         """
-        MÃ©todo que movimentas as sprites ao longo do eixo x.
+        Método que movimentas as sprites ao longo do eixo x.
         """
         self.rect = self.rect.move(self.speed * direction, 0)
 
     def __str__(self):
         """
-        RepresentaÃ§Ã£o textual do objeto, indicando a sua posiÃ§Ã£o atual.
+        Representação textual do objeto, indicando a sua posição atual.
         """
         return "Invader in (%s, %s)" % (self.rect.x, self.rect.y)
 
@@ -190,11 +190,11 @@ class Mystery(pygame.sprite.Sprite):
 
     def __init__(self, sprite, pos_x, pos_y, speed = 2.7):
         """
-        MÃ©todo responsÃ¡vel por criar a nave-mÃ£e.
+        Método responsável por criar a nave-mãe.
 
         sprite: imagem que representa a nave.
-        pos_x: posiÃ§Ã£o inicial da nave no eixo x.
-        pos_y: posiÃ§Ã£o inicial da nave no eixo y.
+        pos_x: posiçã£o inicial da nave no eixo x.
+        pos_y: posição inicial da nave no eixo y.
         speed: velocidade em que a nave se movimenta.
         """
         pygame.sprite.Sprite.__init__(self)
@@ -216,15 +216,15 @@ class Bullet(pygame.sprite.Sprite):
 
     def __init__(self, pos_xy, direction, color = SPRINGREEN, speed = 8):
         """
-        ConstrÃ³i um objeto do tipo Bullet.
+        Constrói um objeto do tipo Bullet.
 
-        pos_xy: Ã© o ponto (x, y) que Ã© o ponto mÃ©dio da borda superior
+        pos_xy: é o ponto (x, y) que é o ponto médio da borda superior
                 da sprite.
-        direction: direÃ§Ã£o que o objeto se deslocarÃ¡.
-        speed: velocidade que o objeto se deslocarÃ¡.
-                Por padrÃ£o Ã© 8px.
+        direction: direção que o objeto se deslocará.
+        speed: velocidade que o objeto se deslocará.
+                Por padrão é 8px.
         color: cor do objeto.
-                Por padrÃ£o Ã© azul-marinho.
+                Por padrão é azul-marinho.
         """
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.Surface((5,10))

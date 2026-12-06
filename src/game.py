@@ -16,7 +16,10 @@ from .settings import (
     SCREEN_HEIGHT,
     SCREEN_WIDTH,
     WHITE,
-    TEAL
+    TEAL,
+    is_muted,
+    load_sound,
+    toggle_mute,
 )
 from .sprites import Block, Edge, Invader, Mystery, Ship
 
@@ -28,7 +31,7 @@ class SpaceInvaders():
 
     def __init__(self):
         """
-        Permite criar uma instÃ¢ncia do jogo.
+        Permite criar uma instáncia do jogo.
         """
         # Definindo os caminhos dos arquivos necessÃ¡rios para o jogo
         self.ship_shot = pygame.sprite.GroupSingle()
@@ -41,7 +44,7 @@ class SpaceInvaders():
         self.window = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         # Coloca uma legenda para a janela
         pygame.display.set_caption("Space Invaders")
-        # Coloca um Ã­cone na janela
+        # Coloca um í­cone na janela
         logo = pygame.image.load(DIRECTORY + "/assets/images/logo.png")
         pygame.display.set_icon(logo)
         self.score = 0
@@ -52,13 +55,13 @@ class SpaceInvaders():
         self.level = 0
         self.speed = 0  
         '''
-        Criando um objeto do tipo pygame.font.Font, onde Ã© passada a fonte e o tamanho
-        se a fonte for passada como None Ã© utilizada a padrÃ£o do sistema.
+        Criando um objeto do tipo pygame.font.Font, onde é passada a fonte e o tamanho
+        se a fonte for passada como None é utilizada a padrão do sistema.
         '''
         self.score_font = self.create_font(15)
-        self.explosion_sound = pygame.mixer.Sound(DIRECTORY + "/assets/sounds/invaderkilled.wav")
+        self.explosion_sound = load_sound(DIRECTORY + "/assets/sounds/invaderkilled.wav")
 
-        # Carregando imagens necessÃ¡rias
+        # Carregando imagens necessárias
         self.path_image_ship = DIRECTORY + "/assets/images/ship.png"
         background_image = pygame.image.load(DIRECTORY + "/assets/images/back.png")
         explosion_image = pygame.image.load(DIRECTORY + "/assets/images/explosion.png")
@@ -85,6 +88,11 @@ class SpaceInvaders():
         self.play_icon = pygame.image.load(DIRECTORY + "/assets/images/play.png")
         self.pause_button_rect = self.pause_icon.get_rect(
             topleft=(SCREEN_WIDTH - 200, SCREEN_HEIGHT - 34))
+        # Som (SM-14)
+        self.sound_on_icon = pygame.image.load(DIRECTORY + "/assets/images/sound_on.png")
+        self.sound_off_icon = pygame.image.load(DIRECTORY + "/assets/images/sound_off.png")
+        self.sound_button_rect = self.sound_on_icon.get_rect(
+            topleft=(SCREEN_WIDTH - 240, SCREEN_HEIGHT - 34))
         self.invaders = pygame.sprite.OrderedUpdates()
         self.invaders_direction = 1
         self.increment_speed = False
@@ -95,7 +103,7 @@ class SpaceInvaders():
         self.groups = pygame.sprite.Group(self.ship_shot, self.invader_shot,
                                     self.invaders, self.mystery)
 
-         # Janela de instruÃ§Ãµes (SM-15)
+         # Janela de instruções (SM-15)
         self.instructions_shown = False
 
 
@@ -140,18 +148,18 @@ class SpaceInvaders():
 
     def random_position(self):
         """
-        Escolhe aleatoriamente uma posiÃ§Ã£o inicial no eixo x
-        para a nave-mÃ£e.
+        Escolhe aleatoriamente uma posição inicial no eixo x
+        para a nave-mãe.
         """
         return choice([-1700, -1900, -2200, -2500, -1500])
 
     def home_screen(self):
         """
         Exibe a tela inicial mantendo os comandos originais:
-        ENTER/SPACE inicia o jogo e ESC fecha a aplicaÃ§Ã£o.
+        ENTER/SPACE inicia o jogo e ESC fecha a aplicação.
         """
         menu = True
-        music_menu = pygame.mixer.Sound(DIRECTORY + "/assets/sounds/menu.wav")
+        music_menu = load_sound(DIRECTORY + "/assets/sounds/menu.wav")
         music_menu.play(-1)
 
         background = pygame.image.load(
@@ -170,7 +178,7 @@ class SpaceInvaders():
         menu_font = self.create_font(18)
         subtitle_font = self.create_font(13)
 
-        # MantÃ©m a nave-mÃ£e animada na tela inicial.
+        # Mantém a nave-mãe animada na tela inicial.
         mystery = pygame.image.load(
             DIRECTORY + "/assets/images/boss1.png"
         ).convert_alpha()
@@ -187,7 +195,7 @@ class SpaceInvaders():
             inner_rect = rect.inflate(-10, -10)
             pygame.draw.rect(self.window, (28, 20, 65), inner_rect, 1)
 
-            # Pequenos recortes quadrados dÃ£o acabamento de interface arcade.
+            # Pequenos recortes quadrados dão acabamento de interface arcade.
             corner_size = 7
             for x in (rect.left, rect.right - corner_size):
                 for y in (rect.top, rect.bottom - corner_size):
@@ -225,6 +233,7 @@ class SpaceInvaders():
             rect_mystery.y += speed[1]
 
             for event in pygame.event.get():
+                self.handle_sound_event(event)
                 wants_to_quit = (
                     event.type == pygame.QUIT or
                     (event.type == pygame.KEYDOWN and
@@ -252,7 +261,7 @@ class SpaceInvaders():
             draw_menu_button(
                 exit_rect, "ESC  EXIT", (238, 75, 205)
             )
-
+            self.draw_sound_button()
             self.clock.tick(60)
             pygame.display.update()
 
@@ -260,7 +269,7 @@ class SpaceInvaders():
         """
         Cria a tela final do jogo.
         """
-        music_menu = pygame.mixer.Sound(DIRECTORY + "/assets/sounds/menu.wav")
+        music_menu = load_sound(DIRECTORY + "/assets/sounds/menu.wav")
         music_menu.play(-1)
         self.game_over_screen()
 
@@ -316,10 +325,14 @@ class SpaceInvaders():
 
         self.window.blit(text2, text2_rect)
         self.window.blit(text3, text3_rect)
+        self.draw_sound_button(BLACK)
         pygame.display.update()
 
         while True:
             for event in pygame.event.get():
+                if self.handle_sound_event(event):
+                    self.draw_sound_button(BLACK)
+                    pygame.display.update()
                 if event.type == pygame.QUIT:
                     music_menu.stop()
                     pygame.quit()
@@ -347,15 +360,15 @@ class SpaceInvaders():
         """
         Exibe uma mensagem centralizada na tela por um tempo determinado.
 
-        RefatoraÃ§Ã£o aplicada: Extract Method. O laÃ§o de exibiÃ§Ã£o era idÃªntico
-        em level_screen e game_over_screen (mudavam sÃ³ o texto, a cor, a
-        duraÃ§Ã£o e a posiÃ§Ã£o) e foi extraÃ­do para este mÃ©todo. Qualquer
-        ajuste nessas telas deve ser feito aqui, em um sÃ³ lugar.
+        Refatoração aplicada: Extract Method. O laço de exibição era idéntico
+        em level_screen e game_over_screen (mudavam só o texto, a cor, a
+        duração e a posição) e foi extraí­do para este método. Qualquer
+        ajuste nessas telas deve ser feito aqui, em um só lugar.
 
-        ParÃ¢metros:
+        Parâmetros:
             message: texto exibido.
             color: cor do texto.
-            duration_ms: duraÃ§Ã£o da tela, em milissegundos.
+            duration_ms: duração da tela, em milissegundos.
             x_offset: valor usado para centralizar o texto na horizontal.
         """
         font = self.create_font(100)
@@ -374,7 +387,7 @@ class SpaceInvaders():
 
     def level_screen(self):
         """
-        Cria a tela que indica o nÃ­vel que irÃ¡ iniciar.
+        Cria a tela que indica o ní­vel que irá iniciar.
         Ela dura 1 segundo (1000 milisegundos).
         """
         self.level += 1
@@ -383,7 +396,7 @@ class SpaceInvaders():
         elif (self.level == 1):
             self.speed += 1
 
-        # self.time marca o inÃ­cio do nÃ­vel e Ã© usado em update_direction.
+        # self.time marca o iní­cio do ní­vel e Ãé usado em update_direction.
         self.time = pygame.time.get_ticks()
         self.show_message_screen('LEVEL: ' + str(self.level), GOLD, 1000, 450)
 
@@ -396,7 +409,7 @@ class SpaceInvaders():
 
     def start_game(self):
         """
-        Limpa todas as variÃ¡veis para que se possa iniciar o jogo.
+        Limpa todas as variáveis para que se possa iniciar o jogo.
         """
         self.groups.add(self.ship)
         self.invaders_direction = 1
@@ -416,12 +429,12 @@ class SpaceInvaders():
 
     def build_blocks(self, number):
         """
-        ConstrÃ³i cada bloco que fica entre os invasores e a nave.
-        Cada bloco Ã© constituÃ­do de diversos pequenos blocos, o que facilita
-        analisar as colisÃµes.
+        Constrói cada bloco que fica entre os invasores e a nave.
+        Cada bloco é constituí­do de diversos pequenos blocos, o que facilita
+        analisar as colisões.
 
-        number: Ã© o nÃºmero do bloco, isso ajuda a indicar a posiÃ§Ã£o
-                que ele serÃ¡ construÃ­do.
+        number: é o número do bloco, isso ajuda a indicar a posição
+                que ele serÃá construí­do.
         """
         aux = pygame.sprite.Group()
         for row in range(4):
@@ -476,7 +489,7 @@ class SpaceInvaders():
 
     def update(self):
         """
-        Realiza todas as atualizaÃ§Ãµes necessÃ¡rias para o jogo.
+        Realiza todas as atualizações necessÃ¡rias para o jogo.
         """
         score = self.score_font.render("SCORE: %d" % self.score, False, WHITE)
 
@@ -502,6 +515,7 @@ class SpaceInvaders():
         self.check_collisions()
         self.showShipLives()
         self.draw_pause_button()
+        self.draw_sound_button(self.background)
 
         self.groups = pygame.sprite.Group(self.ship, self.ship_shot, self.invader_shot, self.invaders,
                                     self.left_edge, self.bottom_edge, self.right_edge, self.mystery)
@@ -510,40 +524,40 @@ class SpaceInvaders():
 
     def check_collisions(self):
         """
-        Realiza todas as checagens de colisÃµes do jogo e as suas
-        consequÃªncias.
+        Realiza todas as checagens de colisões do jogo e as suas
+        consequências.
         """
 
         """
-        Se ocorrer uma colisÃ£o entre os projÃ©teis da nave e de algum
-        invasor ambas sÃ£o mortas e ocorre um acrÃ©scimo de um valor entre
-        5 e 20 na pontuaÃ§Ã£o do jogador.
+        Se ocorrer uma colisão entre os projéteis da nave e de algum
+        invasor ambas são mortas e ocorre um acréscimo de um valor entre
+        5 e 20 na pontuação do jogador.
         """
         if pygame.sprite.groupcollide(self.ship_shot, self.invader_shot, True, True):
             self.score += randint(5, 20)
 
-        # ColisÃ£o entre as balas e a borda inferior, apenas os disparos sÃ£o mortos.
+        # Colisão entre as balas e a borda inferior, apenas os disparos são mortos.
         pygame.sprite.groupcollide(self.invader_shot, self.bottom_edge, True, False)
-        # ColisÃ£o entre os disparos dos invasores e os blocos, ambos morrem.
+        # Colisão entre os disparos dos invasores e os blocos, ambos morrem.
         pygame.sprite.groupcollide(self.invader_shot, self.blocks, True, True)
-        # ColisÃ£o entre o disparo da nave e os blocos, ambos morrem.
+        # Colisão entre o disparo da nave e os blocos, ambos morrem.
         pygame.sprite.groupcollide(self.ship_shot, self.blocks, True, True)
-        # ColisÃ£o entre os blocos e os invasores, apenas os blocos morrem.
+        # Colisão entre os blocos e os invasores, apenas os blocos morrem.
         pygame.sprite.groupcollide(self.blocks, self.invaders, True, False)
 
-        # ColisÃ£o entre a nave e os invasores
+        # Colisão entre a nave e os invasores
         if pygame.sprite.groupcollide(self.ship, self.invaders, False, False):
             self.ship_sprite.die()
 
-        # ColisÃ£o entre a nave-mÃ£e e o tiro da nave. A pontuaÃ§Ã£o serÃ¡ um valor entre 25 e 55.
+        # Colisão entre a nave-mãe e o tiro da nave. A pontuação será um valor entre 25 e 55.
         if pygame.sprite.groupcollide(self.mystery, self.ship_shot, True, True):
             self.score += choice([25, 35, 45, 55])
             self.explosion_sound.play()
 
         '''
-        ColisÃ£o entre os disparos da nave e os invasores, ambos morrem.
-        AlÃ©m disso Ã© colocado a imagem, o som de explosÃ£o e um acrÃ©scimo
-        na pontuaÃ§Ã£o podendo ser [10, 15, 20, 25, 30, 35, 40].
+        Colisão entre os disparos da nave e os invasores, ambos morrem.
+        Além disso é colocado a imagem, o som de explosão e um acréscimo
+        na pontuação podendo ser [10, 15, 20, 25, 30, 35, 40].
         '''
         for atingidos in pygame.sprite.groupcollide(self.ship_shot, self.invaders, True, True).values():
             for invasor in atingidos:
@@ -551,7 +565,7 @@ class SpaceInvaders():
                 self.window.blit(self.explosion_image, (invasor.rect.x, invasor.rect.y))
                 self.score += choice([10, 15, 20, 25, 30, 35, 40])
 
-        # Verifica a colisÃ£o dos disparos realizados pelos invasores e a nave. Apenas o tiro morre.
+        # Verifica a colisão dos disparos realizados pelos invasores e a nave. Apenas o tiro morre.
         if (pygame.sprite.groupcollide(self.ship, self.invader_shot, False, True)):
             self.explosion_sound.play()
             self.window.blit(self.explosion_image, (self.ship_sprite.rect.x, self.ship_sprite.rect.y))
@@ -561,17 +575,17 @@ class SpaceInvaders():
 
     def update_direction(self):
         """
-        Atualiza a direÃ§Ã£o dos invasores.
-        JÃ¡ que os invasores sÃ£o colocados na tela coluna a coluna Ã© possÃ­vel
-        saber quem sÃ£o os primeiros e os Ãºltimos que foram inseridos para poder
+        Atualiza a direção dos invasores.
+        Já que os invasores são colocados na tela coluna a coluna é possí­vel
+        saber quem são os primeiros e os últimos que foram inseridos para poder
         controlar os limites da tela.
         """
         arr = self.invaders.sprites()
         first = arr[0]
         last = arr[-1]
 
-        # RefatoraÃ§Ã£o aplicada: Replace Nested Conditional with Guard Clauses.
-        # ClÃ¡usula de guarda: se nenhum invasor chegou Ã  borda, nÃ£o hÃ¡ nada a fazer.
+        # Refatoração aplicada: Replace Nested Conditional with Guard Clauses.
+        # Cláusula de guarda: se nenhum invasor chegou á  borda, não há nada a fazer.
         if not ((last.rect.x > (SCREEN_WIDTH - last.rect.width - 10)) or (first.rect.x < 10)):
             return
 
@@ -596,7 +610,7 @@ class SpaceInvaders():
     def can_shoot(self, event):
         """
         Indica se a nave pode atirar: o jogador apertou uma tecla de disparo
-        (seta para cima ou espaÃ§o) e nÃ£o hÃ¡ outro tiro da nave na tela.
+        (seta para cima ou espaço) e não há outro tiro da nave na tela.
 
         RefatoraÃ§Ã£o aplicada: Decompose Conditional. A condiÃ§Ã£o que ficava
         em uma linha sÃ³ dentro de main foi extraÃ­da para este mÃ©todo, para
@@ -616,7 +630,7 @@ class SpaceInvaders():
         Pausa ou retoma o jogo. Ao pausar, guarda o instante da pausa e
         exibe o aviso PAUSED. Ao retomar, soma o tempo parado a self.time,
         para que o controle de descida dos invasores (update_direction)
-        nÃ£o conte o tempo em que o jogo ficou parado.
+        não conte o tempo em que o jogo ficou parado.
         """
         if self.paused:
             self.time += pygame.time.get_ticks() - self.pause_start
@@ -630,7 +644,7 @@ class SpaceInvaders():
 
     def show_paused_message(self):
         """
-        Desenha o aviso PAUSED no centro da tela, sobre a Ãºltima imagem do jogo.
+        Desenha o aviso PAUSED no centro da tela, sobre a última imagem do jogo.
         """
         text = self.pause_font.render("PAUSED", False, GOLD)
         text_rect = text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
@@ -639,25 +653,52 @@ class SpaceInvaders():
 
     def draw_pause_button(self):
         """
-        Desenha o Ã­cone de pausa (ou de continuar, se o jogo estÃ¡ pausado).
-        Antes, restaura o fundo na Ã¡rea do Ã­cone para nÃ£o sobrepor o desenho anterior.
+        Desenha o í­cone de pausa (ou de continuar, se o jogo está pausado).
+        Antes, restaura o fundo na área do í­cone para não sobrepor o desenho anterior.
         """
         self.window.blit(self.background, self.pause_button_rect, self.pause_button_rect)
         icon = self.play_icon if self.paused else self.pause_icon
         self.window.blit(icon, self.pause_button_rect)
 
+    def handle_sound_event(self, event):
+        """ 
+        Alterna o som quando o jogador aperta M ou clica no ícone de som.
+        Retorna True se o estado do som mudou.
+        """
+        pressed_key = event.type == pygame.KEYDOWN and event.key == pygame.K_m
+        clicked_icon = (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+                        and self.sound_button_rect.collidepoint(event.pos))
+        if pressed_key or clicked_icon:
+            toggle_mute()
+            return True
+        return False
+
+    def draw_sound_button(self, background=None):
+        """
+        Desenha o ícone de som ligado ou desligado.
+
+        background: se for uma superfície, restaura o fundo da área do ícone;
+        se for uma cor, preenche a área com ela; se for None, não limpa nada
+        (para telas que redesenham tudo a cada quadro).
+        """
+        if isinstance(background, pygame.Surface):
+            self.window.blit(background, self.sound_button_rect, self.sound_button_rect)
+        elif background is not None:
+            pygame.draw.rect(self.window, background, self.sound_button_rect)
+        icon = self.sound_off_icon if is_muted() else self.sound_on_icon
+        self.window.blit(icon, self.sound_button_rect)
 
     def instructions_screen(self):
         """
-        Exibe a janela de instruÃ§Ãµes com as teclas do jogo.
-        Aparece sÃ³ na primeira partida e fecha ao clicar no botÃ£o CLOSE
-        ou ao apertar ENTER. O jogo nÃ£o comeÃ§a enquanto ela estÃ¡ aberta.
+        Exibe a janela de instruçõees com as teclas do jogo.
+        Aparece só na primeira partida e fecha ao clicar no botão CLOSE
+        ou ao apertar ENTER. O jogo não começaa enquanto ela está aberta.
         """
         title_font = self.create_font(50)
         text_font = self.create_font(20)
-        lines = ["ARROWS : MOVE", "SPACE OR UP : SHOOT", "P : PAUSE", "ESC : QUIT"]
+        lines = ["ARROWS : MOVE", "SPACE OR UP : SHOOT", "P : PAUSE", "M : SOUND", "ESC : QUIT"]
 
-        panel = pygame.Rect(0, 0, 560, 380)
+        panel = pygame.Rect(0, 0, 560, 440)
         panel.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
         button = pygame.Rect(0, 0, 240, 50)
         button.center = (SCREEN_WIDTH // 2, panel.bottom - 50)
@@ -697,10 +738,10 @@ class SpaceInvaders():
 
     def main(self):
         """
-        MÃ©todo principal do jogo.
+        Método principal do jogo.
         """
 
-        # VariÃ¡vel necessÃ¡ria para que o loop onde o jogo ocorre dure o tempo necessÃ¡rio.
+        # Variável necessária para que o loop onde o jogo ocorre dure o tempo necessário.
         run = True
         menu = True
 
@@ -720,7 +761,7 @@ class SpaceInvaders():
                     self.start_game()
                 else:
                     for event in pygame.event.get():
-                        # Verificando se o usuÃ¡rio clicou na opÃ§Ã£o de fechar a janela.
+                        # Verificando se o usuário clicou na opção de fechar a janela.
                         if event.type == pygame.QUIT:
                             run, menu = False, False
                         if event.type == pygame.KEYDOWN:
@@ -733,6 +774,9 @@ class SpaceInvaders():
                         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                             if self.pause_button_rect.collidepoint(event.pos):
                                 self.toggle_pause()
+                        if self.handle_sound_event(event):
+                            self.draw_sound_button(self.background)
+                            pygame.display.update()
 
                     if self.paused:
                         self.clock.tick(60)
