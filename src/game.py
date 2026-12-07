@@ -1,4 +1,4 @@
-﻿"""Controle principal e regras do jogo Space Invaders."""
+"""Controle principal e regras do jogo Space Invaders."""
 
 from random import choice, randint
 import json
@@ -53,59 +53,70 @@ class SpaceInvaders():
         self.new_highscore = False
 
         self.level = 0
-        self.speed = 0  
+        self.speed = 0
         '''
         Criando um objeto do tipo pygame.font.Font, onde é passada a fonte e o tamanho
         se a fonte for passada como None é utilizada a padrão do sistema.
         '''
         self.score_font = self.create_font(15)
-        self.explosion_sound = load_sound(DIRECTORY + "/assets/sounds/invaderkilled.wav")
+        self.explosion_sound = load_sound(
+            DIRECTORY + "/assets/sounds/invaderkilled.wav")
 
         # Carregando imagens necessárias
         self.path_image_ship = DIRECTORY + "/assets/images/ship.png"
-        background_image = pygame.image.load(DIRECTORY + "/assets/images/back.png")
-        explosion_image = pygame.image.load(DIRECTORY + "/assets/images/explosion.png")
+        background_image = pygame.image.load(
+            DIRECTORY + "/assets/images/back.png")
+        explosion_image = pygame.image.load(
+            DIRECTORY + "/assets/images/explosion.png")
         lifes_image = pygame.image.load(DIRECTORY + "/assets/images/heart.png")
 
         self.ship = pygame.sprite.GroupSingle(
-                                Ship(self.path_image_ship, (SCREEN_WIDTH - 50) // 2,
-                                        (SCREEN_HEIGHT - 110)))
+            Ship(self.path_image_ship, (SCREEN_WIDTH - 50) // 2,
+                 (SCREEN_HEIGHT - 110)))
         self.ship_sprite = self.ship.sprites()[0]
-        mystery_image = pygame.image.load(DIRECTORY + "/assets/images/boss3.png")
+        mystery_image = pygame.image.load(
+            DIRECTORY + "/assets/images/boss3.png")
         self.mystery_image = pygame.transform.scale(mystery_image, [71, 39])
         self.mystery = pygame.sprite.GroupSingle(
-                                Mystery(self.mystery_image, self.random_position(), 15))
-        self.background = pygame.transform.scale(background_image, (SCREEN_WIDTH, SCREEN_HEIGHT))
+            Mystery(self.mystery_image, self.random_position(), 15))
+        self.background = pygame.transform.scale(
+            background_image, (SCREEN_WIDTH, SCREEN_HEIGHT))
         self.lifes_image = pygame.transform.scale(lifes_image, (25, 25))
         self.explosion_image = pygame.transform.scale(explosion_image, (
-                                    (SCREEN_WIDTH // 20), (SCREEN_WIDTH // 20)))
+            (SCREEN_WIDTH // 20), (SCREEN_WIDTH // 20)))
         self.clock = pygame.time.Clock()
         # Pausa (SM-13)
         self.paused = False
         self.pause_start = 0
         self.pause_font = self.create_font(60)
-        self.pause_icon = pygame.image.load(DIRECTORY + "/assets/images/pause.png")
-        self.play_icon = pygame.image.load(DIRECTORY + "/assets/images/play.png")
+        self.pause_icon = pygame.image.load(
+            DIRECTORY + "/assets/images/pause.png")
+        self.play_icon = pygame.image.load(
+            DIRECTORY + "/assets/images/play.png")
         self.pause_button_rect = self.pause_icon.get_rect(
             topleft=(SCREEN_WIDTH - 200, SCREEN_HEIGHT - 34))
         # Som (SM-14)
-        self.sound_on_icon = pygame.image.load(DIRECTORY + "/assets/images/sound_on.png")
-        self.sound_off_icon = pygame.image.load(DIRECTORY + "/assets/images/sound_off.png")
+        self.sound_on_icon = pygame.image.load(
+            DIRECTORY + "/assets/images/sound_on.png")
+        self.sound_off_icon = pygame.image.load(
+            DIRECTORY + "/assets/images/sound_off.png")
         self.sound_button_rect = self.sound_on_icon.get_rect(
             topleft=(SCREEN_WIDTH - 240, SCREEN_HEIGHT - 34))
         self.invaders = pygame.sprite.OrderedUpdates()
         self.invaders_direction = 1
         self.increment_speed = False
 
-        self.left_edge = pygame.sprite.GroupSingle(Edge(5, SCREEN_HEIGHT, 0, 0))
-        self.right_edge = pygame.sprite.GroupSingle(Edge(5, SCREEN_HEIGHT, 795, 0))
-        self.bottom_edge = pygame.sprite.GroupSingle(Edge(SCREEN_WIDTH, 5, 0, 560))
+        self.left_edge = pygame.sprite.GroupSingle(
+            Edge(5, SCREEN_HEIGHT, 0, 0))
+        self.right_edge = pygame.sprite.GroupSingle(
+            Edge(5, SCREEN_HEIGHT, 795, 0))
+        self.bottom_edge = pygame.sprite.GroupSingle(
+            Edge(SCREEN_WIDTH, 5, 0, 560))
         self.groups = pygame.sprite.Group(self.ship_shot, self.invader_shot,
-                                    self.invaders, self.mystery)
+                                          self.invaders, self.mystery)
 
-         # Janela de instruções (SM-15)
+        # Janela de instruções (SM-15)
         self.instructions_shown = False
-
 
     def load_highscore(self):
         """
@@ -286,7 +297,7 @@ class SpaceInvaders():
         if self.new_highscore:
             text_new_record = self.font20.render(
                 "NEW HIGH SCORE!", False, GREEN
-        )
+            )
 
         screen_center_x = SCREEN_WIDTH // 2
 
@@ -301,21 +312,14 @@ class SpaceInvaders():
             text_new_record_rect = text_new_record.get_rect(
                 center=(screen_center_x, SCREEN_HEIGHT - 220)
             )
+
         text2_rect = text2.get_rect(
             center=(screen_center_x, SCREEN_HEIGHT - 100)
-        )
-        text_highscore_rect = text_highscore.get_rect(
-            center=(screen_center_x, SCREEN_HEIGHT - 280)
-        )
-
-        if self.new_highscore:
-            text_new_record_rect = text_new_record.get_rect(
-                center=(screen_center_x, SCREEN_HEIGHT - 220)
         )
         text3_rect = text3.get_rect(
             center=(screen_center_x, SCREEN_HEIGHT - 40)
         )
-        
+
         self.window.fill(BLACK)
         self.window.blit(text1, text1_rect)
         self.window.blit(text_highscore, text_highscore_rect)
@@ -346,7 +350,7 @@ class SpaceInvaders():
                         self.level = 0
                         self.speed = 0
                         self.ship = pygame.sprite.GroupSingle(
-                                Ship(self.path_image_ship, (SCREEN_WIDTH) // 2, (SCREEN_HEIGHT - 110)))
+                            Ship(self.path_image_ship, (SCREEN_WIDTH) // 2, (SCREEN_HEIGHT - 110)))
                         self.ship_sprite = self.ship.sprites()[0]
                         self.start_game()
                         return
@@ -414,8 +418,8 @@ class SpaceInvaders():
         self.groups.add(self.ship)
         self.invaders_direction = 1
         self.blocks = pygame.sprite.Group(self.build_blocks(0),
-                                            self.build_blocks(1),
-                                            self.build_blocks(2))
+                                          self.build_blocks(1),
+                                          self.build_blocks(2))
         self.invaders.empty()
         self.mystery.empty()
         self.invader_shot.empty()
@@ -463,7 +467,7 @@ class SpaceInvaders():
             y = 60
             for i in range(5):
                 sprite = pygame.transform.scale(enemy_types[i],
-                                ((SCREEN_WIDTH // 20), (SCREEN_WIDTH // 20)))
+                                                ((SCREEN_WIDTH // 20), (SCREEN_WIDTH // 20)))
                 self.invaders.add(Invader(sprite, x, y, self.speed))
                 y += 45
             x += 62
@@ -499,12 +503,14 @@ class SpaceInvaders():
             self.enemy_shot()
 
         if ((len(self.mystery) == 0)):
-            self.mystery.add(Mystery(self.mystery_image, self.random_position(), 15))
+            self.mystery.add(Mystery(self.mystery_image,
+                             self.random_position(), 15))
 
         self.window.blit(self.background, [0, 0])
         self.window.blit(score, (SCREEN_WIDTH - 150, SCREEN_HEIGHT - 30))
 
-        highscore = self.score_font.render("HI-SCORE: %d" % self.highscore, False, GOLD)
+        highscore = self.score_font.render(
+            "HI-SCORE: %d" % self.highscore, False, GOLD)
         self.window.blit(highscore, (SCREEN_WIDTH - 180, SCREEN_HEIGHT - 55))
 
         self.groups.draw(self.window)
@@ -518,7 +524,7 @@ class SpaceInvaders():
         self.draw_sound_button(self.background)
 
         self.groups = pygame.sprite.Group(self.ship, self.ship_shot, self.invader_shot, self.invaders,
-                                    self.left_edge, self.bottom_edge, self.right_edge, self.mystery)
+                                          self.left_edge, self.bottom_edge, self.right_edge, self.mystery)
         self.clock.tick(60)
         pygame.display.update()
 
@@ -537,7 +543,8 @@ class SpaceInvaders():
             self.score += randint(5, 20)
 
         # Colisão entre as balas e a borda inferior, apenas os disparos são mortos.
-        pygame.sprite.groupcollide(self.invader_shot, self.bottom_edge, True, False)
+        pygame.sprite.groupcollide(
+            self.invader_shot, self.bottom_edge, True, False)
         # Colisão entre os disparos dos invasores e os blocos, ambos morrem.
         pygame.sprite.groupcollide(self.invader_shot, self.blocks, True, True)
         # Colisão entre o disparo da nave e os blocos, ambos morrem.
@@ -562,15 +569,17 @@ class SpaceInvaders():
         for atingidos in pygame.sprite.groupcollide(self.ship_shot, self.invaders, True, True).values():
             for invasor in atingidos:
                 self.explosion_sound.play()
-                self.window.blit(self.explosion_image, (invasor.rect.x, invasor.rect.y))
+                self.window.blit(self.explosion_image,
+                                 (invasor.rect.x, invasor.rect.y))
                 self.score += choice([10, 15, 20, 25, 30, 35, 40])
 
         # Verifica a colisão dos disparos realizados pelos invasores e a nave. Apenas o tiro morre.
         if (pygame.sprite.groupcollide(self.ship, self.invader_shot, False, True)):
             self.explosion_sound.play()
-            self.window.blit(self.explosion_image, (self.ship_sprite.rect.x, self.ship_sprite.rect.y))
+            self.window.blit(self.explosion_image,
+                             (self.ship_sprite.rect.x, self.ship_sprite.rect.y))
             self.ship_sprite.die()
-        
+
         self.update_highscore()
 
     def update_direction(self):
@@ -647,16 +656,17 @@ class SpaceInvaders():
         Desenha o aviso PAUSED no centro da tela, sobre a última imagem do jogo.
         """
         text = self.pause_font.render("PAUSED", False, GOLD)
-        text_rect = text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
+        text_rect = text.get_rect(
+            center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
         self.window.blit(text, text_rect)
-
 
     def draw_pause_button(self):
         """
         Desenha o í­cone de pausa (ou de continuar, se o jogo está pausado).
         Antes, restaura o fundo na área do í­cone para não sobrepor o desenho anterior.
         """
-        self.window.blit(self.background, self.pause_button_rect, self.pause_button_rect)
+        self.window.blit(self.background, self.pause_button_rect,
+                         self.pause_button_rect)
         icon = self.play_icon if self.paused else self.pause_icon
         self.window.blit(icon, self.pause_button_rect)
 
@@ -682,7 +692,8 @@ class SpaceInvaders():
         (para telas que redesenham tudo a cada quadro).
         """
         if isinstance(background, pygame.Surface):
-            self.window.blit(background, self.sound_button_rect, self.sound_button_rect)
+            self.window.blit(background, self.sound_button_rect,
+                             self.sound_button_rect)
         elif background is not None:
             pygame.draw.rect(self.window, background, self.sound_button_rect)
         icon = self.sound_off_icon if is_muted() else self.sound_on_icon
@@ -696,7 +707,8 @@ class SpaceInvaders():
         """
         title_font = self.create_font(50)
         text_font = self.create_font(20)
-        lines = ["ARROWS : MOVE", "SPACE OR UP : SHOOT", "P : PAUSE", "M : SOUND", "ESC : QUIT"]
+        lines = ["ARROWS : MOVE", "SPACE OR UP : SHOOT",
+                 "P : PAUSE", "M : SOUND", "ESC : QUIT"]
 
         panel = pygame.Rect(0, 0, 560, 440)
         panel.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
@@ -721,16 +733,19 @@ class SpaceInvaders():
             self.window.blit(self.background, [0, 0])
             pygame.draw.rect(self.window, BLACK, panel)
             pygame.draw.rect(self.window, WHITE, panel, 3)
-            self.window.blit(title, title.get_rect(center=(SCREEN_WIDTH // 2, panel.top + 55)))
+            self.window.blit(title, title.get_rect(
+                center=(SCREEN_WIDTH // 2, panel.top + 55)))
 
             y = panel.top + 130
             for line in lines:
                 text = text_font.render(line, False, WHITE)
-                self.window.blit(text, text.get_rect(center=(SCREEN_WIDTH // 2, y)))
+                self.window.blit(text, text.get_rect(
+                    center=(SCREEN_WIDTH // 2, y)))
                 y += 45
 
             pygame.draw.rect(self.window, GREEN, button, 3)
-            self.window.blit(button_text, button_text.get_rect(center=button.center))
+            self.window.blit(
+                button_text, button_text.get_rect(center=button.center))
             self.clock.tick(60)
             pygame.display.update()
 

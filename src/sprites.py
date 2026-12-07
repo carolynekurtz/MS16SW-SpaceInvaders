@@ -1,4 +1,4 @@
-﻿"""Sprites e entidades visuais do Space Invaders."""
+"""Sprites e entidades visuais do Space Invaders."""
 
 import pygame
 
@@ -10,6 +10,7 @@ from .settings import (
     WHITE,
     load_sound,
 )
+
 
 class Edge(pygame.sprite.Sprite):
     """
@@ -38,7 +39,7 @@ class Block(pygame.sprite.Sprite):
     Responsável por criar barreiras que protegem a nave.
     """
 
-    def __init__(self, color = WHITE, size = 10):
+    def __init__(self, color=WHITE, size=10):
         """
         Cria cada bloco com uma determinada cor e tamanho.
 
@@ -58,7 +59,7 @@ class Ship(pygame.sprite.Sprite):
     Classe que representa a nave do jogador.
     """
 
-    def __init__(self, path, pos_x, pos_y, speed = 5):
+    def __init__(self, path, pos_x, pos_y, speed=5):
         """
         Cria uma nave.
 
@@ -80,7 +81,8 @@ class Ship(pygame.sprite.Sprite):
         self.lifes = 3
         # Sons que a nave possui quando atira ou quando são atingida
         self.__sound_shot = load_sound(DIRECTORY + "/assets/sounds/shoot.wav")
-        self.__ship_explosion = load_sound(DIRECTORY + "/assets/sounds/shipexplosion.wav")
+        self.__ship_explosion = load_sound(
+            DIRECTORY + "/assets/sounds/shipexplosion.wav")
 
     def initial_position(self):
         """
@@ -135,7 +137,7 @@ class Invader(pygame.sprite.Sprite):
     Classe que representa os invasores.
     """
 
-    def __init__(self, sprite, pos_x, pos_y, speed = 1):
+    def __init__(self, sprite, pos_x, pos_y, speed=1):
         """
         Método responsável por criar cada invasor.
 
@@ -155,7 +157,7 @@ class Invader(pygame.sprite.Sprite):
         """
         Metódo que permite cada invasor disparar.
         """
-        bullet = Bullet(self.rect.midtop, -1, speed = 4, color = RED)
+        bullet = Bullet(self.rect.midtop, -1, speed=4, color=RED)
         return bullet
 
     def up_speed(self):
@@ -188,7 +190,7 @@ class Mystery(pygame.sprite.Sprite):
     Classe que representa a Mystery do jogo tradicional.
     """
 
-    def __init__(self, sprite, pos_x, pos_y, speed = 2.7):
+    def __init__(self, sprite, pos_x, pos_y, speed=2.7):
         """
         Método responsável por criar a nave-mãe.
 
@@ -199,7 +201,7 @@ class Mystery(pygame.sprite.Sprite):
         """
         pygame.sprite.Sprite.__init__(self)
         self.image = sprite
-        self.rect = self.image.get_rect(topleft = (pos_x, pos_y))
+        self.rect = self.image.get_rect(topleft=(pos_x, pos_y))
         self.speed = speed
 
     def update(self, *args):
@@ -214,7 +216,7 @@ class Bullet(pygame.sprite.Sprite):
     Classe que representa as balas de todos os objetos que realizam disparos.
     """
 
-    def __init__(self, pos_xy, direction, color = SPRINGREEN, speed = 8):
+    def __init__(self, pos_xy, direction, color=SPRINGREEN, speed=8):
         """
         Constrói um objeto do tipo Bullet.
 
@@ -227,7 +229,7 @@ class Bullet(pygame.sprite.Sprite):
                 Por padrão é azul-marinho.
         """
         pygame.sprite.Sprite.__init__(self)
-        self.image = pygame.Surface((5,10))
+        self.image = pygame.Surface((5, 10))
         self.image.fill(color)
         self.rect = self.image.get_rect()
         self.rect.x = pos_xy[0]

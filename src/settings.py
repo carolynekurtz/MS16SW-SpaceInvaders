@@ -32,6 +32,7 @@ TEAL = (0, 190, 180)
 _sounds = []
 _muted = False
 
+
 def load_sound(path):
     """
     Carrega um efeito ou música e o registra, para que o estado de som
