@@ -33,7 +33,7 @@ class SpaceInvaders():
         """
         Permite criar uma instáncia do jogo.
         """
-        # Definindo os caminhos dos arquivos necessÃ¡rios para o jogo
+        # Definindo os caminhos dos arquivos necessários para o jogo
         self.ship_shot = pygame.sprite.GroupSingle()
         self.invader_shot = pygame.sprite.Group()
 
@@ -612,9 +612,9 @@ class SpaceInvaders():
         Indica se a nave pode atirar: o jogador apertou uma tecla de disparo
         (seta para cima ou espaço) e não há outro tiro da nave na tela.
 
-        RefatoraÃ§Ã£o aplicada: Decompose Conditional. A condiÃ§Ã£o que ficava
-        em uma linha sÃ³ dentro de main foi extraÃ­da para este mÃ©todo, para
-        que a regra de disparo tenha um nome e um lugar prÃ³prio.
+        Refatoração aplicada: Decompose Conditional. A condição que ficava
+        em uma linha só dentro de main foi extraída para este método, para
+        que a regra de disparo tenha um nome e um lugar próprio.
         """
         pressed_shoot_key = event.key == pygame.K_UP or event.key == pygame.K_SPACE
         return pressed_shoot_key and not self.ship_shot

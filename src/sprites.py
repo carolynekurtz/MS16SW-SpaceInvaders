@@ -84,7 +84,7 @@ class Ship(pygame.sprite.Sprite):
 
     def initial_position(self):
         """
-        Define as posiÃ§Ãµes iniciais da nave.
+        Define as posições iniciais da nave.
         """
         self.rect.x = self.__initial_position[0]
         self.rect.y = self.__initial_position[1]
