@@ -1,4 +1,4 @@
-"""Sprites e entidades visuais do Space Invaders."""
+﻿"""Sprites e entidades visuais do Space Invaders."""
 
 import pygame
 
@@ -155,7 +155,7 @@ class Invader(pygame.sprite.Sprite):
 
     def shoot(self):
         """
-        Metódo que permite cada invasor disparar.
+        Método que permite cada invasor disparar.
         """
         bullet = Bullet(self.rect.midtop, -1, speed=4, color=RED)
         return bullet
@@ -168,13 +168,13 @@ class Invader(pygame.sprite.Sprite):
 
     def down_invader(self):
         """
-        Método que movimenta as sprites ao longo do eixo y.
+        Método que movimenta os sprites ao longo do eixo y.
         """
         self.rect.y += 20
 
     def update(self, direction):
         """
-        Método que movimentas as sprites ao longo do eixo x.
+        Método que movimentas os sprites ao longo do eixo x.
         """
         self.rect = self.rect.move(self.speed * direction, 0)
 
@@ -205,6 +205,11 @@ class Mystery(pygame.sprite.Sprite):
         self.speed = speed
 
     def update(self, *args):
+        """
+        Move a nave-mãe para a direita a cada atualização. Quando passa de
+        200 px além da largura da tela, o sprite é removido do grupo (kill).
+        """
+
         if (self.rect.x >= (SCREEN_WIDTH + 200)):
             self.kill()
         else:
@@ -220,13 +225,12 @@ class Bullet(pygame.sprite.Sprite):
         """
         Constrói um objeto do tipo Bullet.
 
-        pos_xy: é o ponto (x, y) que é o ponto médio da borda superior
-                da sprite.
-        direction: direção que o objeto se deslocará.
-        speed: velocidade que o objeto se deslocará.
-                Por padrão é 8px.
-        color: cor do objeto.
-                Por padrão é azul-marinho.
+        pos_xy: ponto (x, y) do meio da borda superior do sprite que disparou.
+        direction: 1 para disparos da nave (o projétil sobe) e -1 para
+        disparos dos invasores (o projétil desce).
+        speed: velocidade em pixels por atualização. Por padrão é 8 px.
+        O valor guardado em self.speed é speed * direction.
+        color: cor do projétil. Por padrão é ciano (SPRINGREEN).
         """
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.Surface((5, 10))
@@ -239,7 +243,10 @@ class Bullet(pygame.sprite.Sprite):
 
     def update(self, *args):
         """
-        Atualiza o objeto durante o seu deslocamento.
+        Move o projétil na vertical, subtraindo self.speed de rect.y
+        (direction 1 sobe, direction -1 desce). O sprite é removido (kill)
+        quando sai pelo topo da tela. Os disparos dos invasores descem e são
+        removidos na colisão com a borda inferior (check_collisions).
         """
         self.rect.y -= self.speed
         if self.rect.bottom <= 0:

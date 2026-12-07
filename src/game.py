@@ -1,4 +1,4 @@
-"""Controle principal e regras do jogo Space Invaders."""
+﻿"""Controle principal e regras do jogo Space Invaders."""
 
 from random import choice, randint
 import json
@@ -37,10 +37,8 @@ class SpaceInvaders():
         self.ship_shot = pygame.sprite.GroupSingle()
         self.invader_shot = pygame.sprite.Group()
 
-        """
-        Para colocar em tela cheia usa o comando:
-            pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-        """
+       # Para colocar em tela cheia, use o comando:
+        #     pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
         self.window = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         # Coloca uma legenda para a janela
         pygame.display.set_caption("Space Invaders")
@@ -54,10 +52,8 @@ class SpaceInvaders():
 
         self.level = 0
         self.speed = 0
-        '''
-        Criando um objeto do tipo pygame.font.Font, onde é passada a fonte e o tamanho
-        se a fonte for passada como None é utilizada a padrão do sistema.
-        '''
+         # Cria um objeto pygame.font.Font com a fonte do jogo e o tamanho desejado.
+        # Se a fonte fosse None, seria usada a fonte padrão do sistema.
         self.score_font = self.create_font(15)
         self.explosion_sound = load_sound(
             DIRECTORY + "/assets/sounds/invaderkilled.wav")
@@ -201,6 +197,7 @@ class SpaceInvaders():
         exit_rect = pygame.Rect(220, 470, 360, 58)
 
         def draw_menu_button(rect, label, color):
+            """Desenha um botão do menu com borda, cantos e rótulo."""
             pygame.draw.rect(self.window, (5, 8, 28), rect)
             pygame.draw.rect(self.window, color, rect, 3)
             inner_rect = rect.inflate(-10, -10)
@@ -472,7 +469,7 @@ class SpaceInvaders():
                 y += 45
             x += 62
 
-    def showShipLives(self):
+    def show_ship_lives(self):
         """
         Mostra na tela as vidas que a nave possui.
         """
@@ -493,7 +490,7 @@ class SpaceInvaders():
 
     def update(self):
         """
-        Realiza todas as atualizações necessÃ¡rias para o jogo.
+        Realiza todas as atualizações necessárias para o jogo.
         """
         score = self.score_font.render("SCORE: %d" % self.score, False, WHITE)
 
@@ -519,7 +516,7 @@ class SpaceInvaders():
         self.groups.update(self.invaders_direction)
         self.update_direction()
         self.check_collisions()
-        self.showShipLives()
+        self.show_ship_lives()
         self.draw_pause_button()
         self.draw_sound_button(self.background)
 
@@ -534,11 +531,8 @@ class SpaceInvaders():
         consequências.
         """
 
-        """
-        Se ocorrer uma colisão entre os projéteis da nave e de algum
-        invasor ambas são mortas e ocorre um acréscimo de um valor entre
-        5 e 20 na pontuação do jogador.
-        """
+        # Se ocorrer uma colisão entre os projéteis da nave e de algum invasor,
+        # ambos morrem e a pontuação aumenta entre 5 e 20 pontos.
         if pygame.sprite.groupcollide(self.ship_shot, self.invader_shot, True, True):
             self.score += randint(5, 20)
 
@@ -561,16 +555,14 @@ class SpaceInvaders():
             self.score += choice([25, 35, 45, 55])
             self.explosion_sound.play()
 
-        '''
-        Colisão entre os disparos da nave e os invasores, ambos morrem.
-        Além disso é colocado a imagem, o som de explosão e um acréscimo
-        na pontuação podendo ser [10, 15, 20, 25, 30, 35, 40].
-        '''
-        for atingidos in pygame.sprite.groupcollide(self.ship_shot, self.invaders, True, True).values():
-            for invasor in atingidos:
+        # Colisão entre os disparos da nave e os invasores: ambos morrem, aparece
+        # a imagem de explosão, toca o som e a pontuação aumenta em 10, 15, 20,
+        # 25, 30, 35 ou 40 pontos.
+        for hit_invaders in pygame.sprite.groupcollide(self.ship_shot, self.invaders, True, True).values():
+            for invader in hit_invaders:
                 self.explosion_sound.play()
                 self.window.blit(self.explosion_image,
-                                 (invasor.rect.x, invasor.rect.y))
+                                 (invader.rect.x, invader.rect.y))
                 self.score += choice([10, 15, 20, 25, 30, 35, 40])
 
         # Verifica a colisão dos disparos realizados pelos invasores e a nave. Apenas o tiro morre.
@@ -589,9 +581,9 @@ class SpaceInvaders():
         saber quem são os primeiros e os últimos que foram inseridos para poder
         controlar os limites da tela.
         """
-        arr = self.invaders.sprites()
-        first = arr[0]
-        last = arr[-1]
+        invaders_list = self.invaders.sprites()
+        first = invaders_list[0]
+        last = invaders_list[-1]
 
         # Refatoração aplicada: Replace Nested Conditional with Guard Clauses.
         # Cláusula de guarda: se nenhum invasor chegou á  borda, não há nada a fazer.
@@ -601,19 +593,26 @@ class SpaceInvaders():
         self.invaders_direction *= -1
         current_time = pygame.time.get_ticks()
         if (current_time - self.time > (8000 // self.speed)):
-            self.down_invader(arr)
+            self.down_invader(invaders_list)
 
-    def down_invader(self, arr):
+    def down_invader(self, invaders_list):
         """
         Movimenta cada invasor pelo eixo y.
         """
-        for enemy in arr:
+        for enemy in invaders_list:
             if len(self.invaders) <= 8:
                 enemy.up_speed()
 
             enemy.down_invader()
 
     def create_font(self, size):
+        """
+        Cria a fonte do jogo no tamanho informado.
+
+        size: tamanho da fonte em pontos.
+        Retorna um objeto pygame.font.Font.
+        """
+        
         return pygame.font.Font(FONT, size)
 
     def can_shoot(self, event):
