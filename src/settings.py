@@ -43,11 +43,9 @@ def load_sound(path):
     _sounds.append(sound)
     return sound
 
-
 def is_muted():
     """Indica se o som do jogo está desligado."""
     return _muted
-
 
 def toggle_mute():
     """Liga ou desliga o som de todos os sons já carregados."""
