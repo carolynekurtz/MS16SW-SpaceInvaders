@@ -10,7 +10,13 @@ Sendo originalmente lançado em 1978 pela [TAITO CORPORATION](https://www.taito.
 
 O objetivo do jogo é destruir os aliens com a sua nave e dessa forma impedir que a invasão se concretize. Porém, não se pode dormir na direção, já que a qualquer momento os aliens podem te atingir e conseguir o que tanto querem: conquistar a Terra 🌎!
 
-![Tela de Jogo](assets/images/telainicial.gif)
+![Demonstração do redesign orbital em execução, do menu à partida e à pausa](docs/capturas/demonstracao.gif)
+
+## Manutenções da equipe
+
+O [registro das 20 solicitações de manutenção](docs/manutencoes.md) reúne o que cada integrante implementou, os itens previstos cuja entrega ainda precisa de confirmação e as estimativas da Entrega 5. O documento também traz as refatorações, a verificação dos controles e das colisões e um roteiro para a apresentação.
+
+[Menu](docs/capturas/menu.png) · [Partida](docs/capturas/partida.png) · [Pausa](docs/capturas/pausa.png) · [Placar final](docs/capturas/placar-final.png)
 
 ## Tópicos
 

@@ -20,13 +20,13 @@ SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
 
 # Paleta clássica do jogo e cores da interface.
-WHITE = (245, 246, 255)
-RED = (255, 74, 112)
-BLACK = (5, 7, 24)
-GREEN = (68, 232, 255)
-GOLD = (255, 100, 220)
-SPRINGREEN = (80, 239, 255)
-TEAL = (0, 190, 180)
+WHITE = (244, 229, 196)
+RED = (244, 118, 101)
+BLACK = (16, 31, 41)
+GREEN = (120, 223, 197)
+GOLD = (239, 152, 94)
+SPRINGREEN = (120, 223, 197)
+TEAL = (51, 124, 120)
 
 # Áudio (SM-14)
 _sounds = []
