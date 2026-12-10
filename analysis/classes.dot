@@ -1,0 +1,21 @@
+digraph SpaceInvadersClasses {
+    graph [rankdir=LR, fontname="Arial"];
+    node [shape=box, style="rounded", fontname="Arial"];
+    edge [fontname="Arial"];
+
+    "Edge" [label="Edge\nLOC: 20\nM??todos: 1"];
+    "Block" [label="Block\nLOC: 18\nM??todos: 1"];
+    "Ship" [label="Ship\nLOC: 75\nM??todos: 6"];
+    "Invader" [label="Invader\nLOC: 51\nM??todos: 6"];
+    "Mystery" [label="Mystery\nLOC: 24\nM??todos: 2"];
+    "Bullet" [label="Bullet\nLOC: 33\nM??todos: 2"];
+    "SpaceInvaders" [label="SpaceInvaders\nLOC: 441\nM??todos: 17"];
+
+    "Ship" -> "Bullet" [label="usa"];
+    "Invader" -> "Bullet" [label="usa"];
+    "SpaceInvaders" -> "Block" [label="usa"];
+    "SpaceInvaders" -> "Edge" [label="usa"];
+    "SpaceInvaders" -> "Invader" [label="usa"];
+    "SpaceInvaders" -> "Mystery" [label="usa"];
+    "SpaceInvaders" -> "Ship" [label="usa"];
+}

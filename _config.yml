@@ -1,1 +1,5 @@
 theme: jekyll-theme-cayman
+title: Space Invaders
+description: Projeto academico de um jogo Space Invaders desenvolvido em Python e Pygame.
+author: Leonardo Paniz
+lang: pt-BR

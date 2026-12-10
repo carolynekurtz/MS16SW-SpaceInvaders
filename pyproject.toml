@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"
+
+[tool.mutmut]
+paths_to_mutate = "spaceinvaders.py"
+tests_dir = "tests"
+runner = "python -m pytest -q"
