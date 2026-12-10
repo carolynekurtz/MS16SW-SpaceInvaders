@@ -298,3 +298,14 @@ Código desenvolvido para auxiliar aos alunos da disciplina de Laboratório de P
   
   
 1. <a name="footnote-1"></a> Módulos são arquivos que contêm definições e instruções de Python, ou seja, qualquer arquivo _.py_ é um módulo!
+
+
+## License and Credits
+
+The licensing status of this project and the attribution of third-party resources are documented in the following files:
+
+- [LICENSE](LICENSE): licensing status and information about the original project.
+- [CREDITS.md](CREDITS.md): original authorship, third-party resources, fonts and maintenance contributors.
+
+Third-party resources retain their respective licenses and terms of use.
+
