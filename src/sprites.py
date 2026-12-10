@@ -28,7 +28,7 @@ class Edge(pygame.sprite.Sprite):
         """
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.Surface((width, height))
-        self.image.fill(WHITE)
+        self.image.fill((39, 65, 70))
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
@@ -51,6 +51,8 @@ class Block(pygame.sprite.Sprite):
         self.size = size
         self.image = pygame.Surface([self.size, self.size])
         self.image.fill(color)
+        pygame.draw.line(self.image, (111, 176, 157), (1, 1), (size - 2, 1))
+        pygame.draw.line(self.image, (27, 76, 80), (0, size - 1), (size - 1, size - 1))
         self.rect = self.image.get_rect()
 
 
@@ -235,6 +237,7 @@ class Bullet(pygame.sprite.Sprite):
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.Surface((5, 10))
         self.image.fill(color)
+        pygame.draw.rect(self.image, WHITE, (2, 1, 1, 8))
         self.rect = self.image.get_rect()
         self.rect.x = pos_xy[0]
         self.rect.y = pos_xy[1]

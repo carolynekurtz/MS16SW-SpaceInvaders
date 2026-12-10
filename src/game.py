@@ -43,7 +43,7 @@ class SpaceInvaders():
         # Coloca uma legenda para a janela
         pygame.display.set_caption("Space Invaders")
         # Coloca um í­cone na janela
-        logo = pygame.image.load(DIRECTORY + "/assets/images/logo.png")
+        logo = pygame.image.load(DIRECTORY + "/assets/images/invader0.png")
         pygame.display.set_icon(logo)
         self.score = 0
         self.highscore_file = Path(DIRECTORY) / "highscore.json"
@@ -179,8 +179,7 @@ class SpaceInvaders():
         logo = pygame.image.load(
             DIRECTORY + "/assets/images/logo.png"
         ).convert_alpha()
-        logo = pygame.transform.scale(logo, (350, 197))
-        logo_rect = logo.get_rect(center=(SCREEN_WIDTH // 2, 125))
+        logo_rect = logo.get_rect(topleft=(44, 67))
 
         menu_font = self.create_font(18)
         subtitle_font = self.create_font(13)
@@ -193,40 +192,31 @@ class SpaceInvaders():
         rect_mystery = mystery.get_rect(center=(SCREEN_WIDTH // 2, 285))
         speed = [3, 2]
 
-        start_rect = pygame.Rect(220, 390, 360, 58)
-        exit_rect = pygame.Rect(220, 470, 360, 58)
+        start_rect = pygame.Rect(44, 391, 332, 55)
+        exit_rect = pygame.Rect(44, 459, 332, 55)
 
         def draw_menu_button(rect, label, color):
             """Desenha um botão do menu com borda, cantos e rótulo."""
-            pygame.draw.rect(self.window, (5, 8, 28), rect)
-            pygame.draw.rect(self.window, color, rect, 3)
-            inner_rect = rect.inflate(-10, -10)
-            pygame.draw.rect(self.window, (28, 20, 65), inner_rect, 1)
-
-            # Pequenos recortes quadrados dão acabamento de interface arcade.
-            corner_size = 7
-            for x in (rect.left, rect.right - corner_size):
-                for y in (rect.top, rect.bottom - corner_size):
-                    pygame.draw.rect(
-                        self.window, color,
-                        (x, y, corner_size, corner_size)
-                    )
-
-            label_surface = menu_font.render(label, False, WHITE)
-            self.window.blit(
-                label_surface, label_surface.get_rect(center=rect.center)
-            )
+            primary = rect == start_rect
+            pygame.draw.rect(self.window, color if primary else BLACK, rect)
+            pygame.draw.rect(self.window, color, rect, 1)
+            label_surface = menu_font.render(label, True, BLACK if primary else WHITE)
+            self.window.blit(label_surface, label_surface.get_rect(
+                midleft=(rect.left + 20, rect.centery)))
+            x, y = rect.right - 24, rect.centery
+            pygame.draw.lines(self.window, BLACK if primary else color, False,
+                              [(x - 4, y - 5), (x + 1, y), (x - 4, y + 5)], 2)
 
         subtitle = subtitle_font.render(
-            "DEFEND THE GALAXY", False, (125, 190, 255)
+            "DEFEND THE GALAXY", True, GREEN
         )
-        subtitle_rect = subtitle.get_rect(center=(SCREEN_WIDTH // 2, 350))
+        subtitle_rect = subtitle.get_rect(bottomleft=(45, 44))
 
         highscore_menu = menu_font.render(
-            "HI-SCORE: %d" % self.highscore, False, GOLD
+            "HI-SCORE: %d" % self.highscore, True, GOLD
         )
         highscore_menu_rect = highscore_menu.get_rect(
-            center=(SCREEN_WIDTH // 2, 375)
+            midleft=(45, 359)
         )
 
         while menu:
@@ -264,10 +254,10 @@ class SpaceInvaders():
             self.window.blit(highscore_menu, highscore_menu_rect)
 
             draw_menu_button(
-                start_rect, "ENTER / SPACE  START", (70, 225, 255)
+                start_rect, "START    /    ENTER OR SPACE", GREEN
             )
             draw_menu_button(
-                exit_rect, "ESC  EXIT", (238, 75, 205)
+                exit_rect, "EXIT    /    ESC", TEAL
             )
             self.draw_sound_button()
             self.clock.tick(60)
@@ -284,12 +274,12 @@ class SpaceInvaders():
         self.font50 = self.create_font(50)
         self.font20 = self.create_font(20)
 
-        text1 = self.font50.render("FINAL SCORE: %d" % self.score, False, GOLD)
+        text1 = self.font50.render("FINAL SCORE: %d" % self.score, True, GOLD)
         text_highscore = self.font20.render(
-            "HI-SCORE: %d" % self.highscore, False, GOLD
+            "HI-SCORE: %d" % self.highscore, True, GOLD
         )
-        text2 = self.font20.render("PRESS ENTER TO TRY AGAIN", False, WHITE)
-        text3 = self.font20.render("PRESS ESC TO OUT", False, WHITE)
+        text2 = self.font20.render("ENTER  /  TRY AGAIN", True, WHITE)
+        text3 = self.font20.render("ESC  /  EXIT", True, WHITE)
 
         if self.new_highscore:
             text_new_record = self.font20.render(
@@ -314,10 +304,18 @@ class SpaceInvaders():
             center=(screen_center_x, SCREEN_HEIGHT - 100)
         )
         text3_rect = text3.get_rect(
-            center=(screen_center_x, SCREEN_HEIGHT - 40)
+            center=(screen_center_x, SCREEN_HEIGHT - 65)
         )
 
-        self.window.fill(BLACK)
+        final_background = pygame.image.load(
+            DIRECTORY + "/assets/images/menu_background.png").convert()
+        panel = pygame.Rect(100, 108, 600, 448)
+        pygame.draw.rect(final_background, BLACK, panel)
+        pygame.draw.rect(final_background, TEAL, panel, 1)
+        pygame.draw.line(final_background, GOLD, (136, 184), (664, 184))
+        heading = self.font20.render("FLIGHT REPORT", True, GREEN)
+        final_background.blit(heading, heading.get_rect(center=(400, 150)))
+        self.window.blit(final_background, (0, 0))
         self.window.blit(text1, text1_rect)
         self.window.blit(text_highscore, text_highscore_rect)
 
@@ -326,13 +324,13 @@ class SpaceInvaders():
 
         self.window.blit(text2, text2_rect)
         self.window.blit(text3, text3_rect)
-        self.draw_sound_button(BLACK)
+        self.draw_sound_button(final_background)
         pygame.display.update()
 
         while True:
             for event in pygame.event.get():
                 if self.handle_sound_event(event):
-                    self.draw_sound_button(BLACK)
+                    self.draw_sound_button(final_background)
                     pygame.display.update()
                 if event.type == pygame.QUIT:
                     music_menu.stop()
@@ -372,8 +370,13 @@ class SpaceInvaders():
             duration_ms: duração da tela, em milissegundos.
             x_offset: valor usado para centralizar o texto na horizontal.
         """
-        font = self.create_font(100)
-        text = font.render(message, False, color)
+        font = self.create_font(64)
+        text = font.render(message, True, color)
+        card = pygame.Rect(120, 211, 560, 177)
+        wave_cleared = message.startswith("LEVEL:") and self.level > 1
+        caption = (self.create_font(18).render("FORMATION CLEARED", True, GREEN)
+                   if wave_cleared else None)
+        text_rect = text.get_rect(center=(card.centerx, card.centery + (14 if caption else 0)))
         start = pygame.time.get_ticks()
 
         while ((pygame.time.get_ticks() - start) < duration_ms):
@@ -383,7 +386,12 @@ class SpaceInvaders():
                     exit()
 
             self.window.blit(self.background, [0, 0])
-            self.window.blit(text, [(SCREEN_WIDTH - x_offset) // 2, 220])
+            pygame.draw.rect(self.window, BLACK, card)
+            pygame.draw.rect(self.window, TEAL, card, 1)
+            pygame.draw.rect(self.window, color, (card.x, card.y, 90, 4))
+            if caption:
+                self.window.blit(caption, caption.get_rect(center=(card.centerx, card.top + 37)))
+            self.window.blit(text, text_rect)
             pygame.display.update()
 
     def level_screen(self):
@@ -492,7 +500,7 @@ class SpaceInvaders():
         """
         Realiza todas as atualizações necessárias para o jogo.
         """
-        score = self.score_font.render("SCORE: %d" % self.score, False, WHITE)
+        score = self.score_font.render("SCORE: %d" % self.score, True, WHITE)
 
         current_time = pygame.time.get_ticks()
 
@@ -504,11 +512,11 @@ class SpaceInvaders():
                              self.random_position(), 15))
 
         self.window.blit(self.background, [0, 0])
-        self.window.blit(score, (SCREEN_WIDTH - 150, SCREEN_HEIGHT - 30))
+        self.window.blit(score, score.get_rect(midright=(782, 581)))
 
         highscore = self.score_font.render(
-            "HI-SCORE: %d" % self.highscore, False, GOLD)
-        self.window.blit(highscore, (SCREEN_WIDTH - 180, SCREEN_HEIGHT - 55))
+            "HI-SCORE: %d" % self.highscore, True, GOLD)
+        self.window.blit(highscore, highscore.get_rect(midleft=(153, 581)))
 
         self.groups.draw(self.window)
         self.blocks.draw(self.window)
@@ -654,7 +662,11 @@ class SpaceInvaders():
         """
         Desenha o aviso PAUSED no centro da tela, sobre a última imagem do jogo.
         """
-        text = self.pause_font.render("PAUSED", False, GOLD)
+        card = pygame.Rect(193, 228, 414, 144)
+        pygame.draw.rect(self.window, BLACK, card)
+        pygame.draw.rect(self.window, TEAL, card, 1)
+        pygame.draw.rect(self.window, GREEN, (card.x, card.y, 64, 4))
+        text = self.pause_font.render("PAUSED", True, GOLD)
         text_rect = text.get_rect(
             center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
         self.window.blit(text, text_rect)
@@ -714,8 +726,8 @@ class SpaceInvaders():
         button = pygame.Rect(0, 0, 240, 50)
         button.center = (SCREEN_WIDTH // 2, panel.bottom - 50)
 
-        title = title_font.render("HOW TO PLAY", False, GOLD)
-        button_text = text_font.render("CLOSE : ENTER", False, GREEN)
+        title = title_font.render("HOW TO PLAY", True, GOLD)
+        button_text = text_font.render("CLOSE  /  ENTER", True, WHITE)
 
         opened = True
         while opened:
@@ -731,18 +743,19 @@ class SpaceInvaders():
 
             self.window.blit(self.background, [0, 0])
             pygame.draw.rect(self.window, BLACK, panel)
-            pygame.draw.rect(self.window, WHITE, panel, 3)
+            pygame.draw.rect(self.window, TEAL, panel, 1)
+            pygame.draw.rect(self.window, GOLD, (panel.x, panel.y, 84, 4))
             self.window.blit(title, title.get_rect(
                 center=(SCREEN_WIDTH // 2, panel.top + 55)))
 
             y = panel.top + 130
             for line in lines:
-                text = text_font.render(line, False, WHITE)
+                text = text_font.render(line, True, WHITE)
                 self.window.blit(text, text.get_rect(
                     center=(SCREEN_WIDTH // 2, y)))
                 y += 45
 
-            pygame.draw.rect(self.window, GREEN, button, 3)
+            pygame.draw.rect(self.window, TEAL, button)
             self.window.blit(
                 button_text, button_text.get_rect(center=button.center))
             self.clock.tick(60)
