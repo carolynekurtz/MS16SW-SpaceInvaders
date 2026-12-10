@@ -1,10 +1,8 @@
 # Manutenção do Space Invaders
 
-A Entrega 5 distribuiu 20 solicitações entre quatro integrantes. A tabela compara o plano com a versão demonstrada na PR #13, no commit `0f42583`, sobre a `master` em `7b17443`. Cada nome indica o responsável definido no plano. Os links apontam para a implementação ou para o material que permite conferir o resultado.
+Esta seção apresenta as solicitações de mudança implementadas no projeto Space Invaders ao longo do trabalho de manutenção. A tabela descreve o que mudou no jogo, no código e na documentação, identifica o integrante responsável por cada solicitação e reúne links para consultar os resultados.
 
-**Esforço.** A estimativa revisada foi de 18 horas por integrante, 72 horas no total. A coluna “Real” deve receber as horas efetivamente trabalhadas, inclusive em itens ainda em andamento. O traço indica ausência de apontamento. Datas de commits e horas estimadas não medem o tempo trabalhado.
-
-## Solicitações da Entrega 5
+## Implementações realizadas
 
 | SM | Responsável | Entrega e evidência | Estimativa revisada | Real |
 | --- | --- | --- | ---: | ---: |
@@ -37,17 +35,3 @@ A Entrega 5 distribuiu 20 solicitações entre quatro integrantes. A tabela comp
 - **Vitoria** apresentou quatro refatorações para constantes, extração de classe, movimentação de método e eliminação de método intermediário. Na consulta de 10/12/2026, a PR estava aberta e o commit `983c728` estava fora da versão demonstrada. [PR #4](https://github.com/carolynekurtz/MS16SW-SpaceInvaders/pull/4)
 - **Samuel** registrou o redesign orbital nos commits `32a6b60` e `0f42583`. A atualização abrange os 14 PNGs, projéteis, barreiras, interface e transições. [Direção de arte](direcao-de-arte.md) · [Revisão e capturas](revisao-visual.md)
 
-## Conferência antes da demonstração
-
-Em 10/12/2026, o jogo foi executado localmente com Python 3.12.14 e Pygame 2.6.1, usando vídeo e áudio virtuais. A comparação entre a master de referência e o redesign encontrou as mesmas posições e dimensões para a nave, os 35 invasores, as 120 células de barreira, as três bordas, os dois tipos de projétil e as áreas clicáveis de som e pausa. A nave-mãe manteve o mesmo tamanho de colisão. Sua posição inicial horizontal é sorteada pelo jogo.
-
-O teste de partida confirmou movimento pelas setas, disparo, colisões com invasor, barreira e nave, pontuação, perda de vida, gravação de recorde, pausa pelo teclado, retomada por clique, avanço para o nível 2 e reinício após a derrota. As entradas foram simuladas, com posicionamento de projéteis para reproduzir os impactos. O GIF do README foi gravado em outra execução do jogo. [Demonstração](capturas/demonstracao.gif) · [Detalhes da regressão](revisao-visual.md)
-
-## Apresentação em até 15 minutos
-
-| Tempo | O que mostrar |
-| --- | --- |
-| 0–2 min | Abrir a [demonstração histórica anterior às manutenções](https://github.com/carolynekurtz/MS16SW-SpaceInvaders/blob/5f37dc663c07724ecbd9e587dbc14fbeb0716520/images/telainicial.gif) e identificar o ponto de partida. |
-| 2–6 min | Demonstrar a versão nova. Iniciar uma partida, fechar as instruções, mover, atirar, pausar e alternar o som. Mostrar as barreiras e o recorde. |
-| 6–11 min | Percorrer o quadro por integrante. Comparar as estimativas com os apontamentos reais disponíveis e indicar os itens que ainda dependem de evidência. |
-| 11–15 min | Discutir dificuldades e lições com exemplos do projeto. A mudança dos caminhos em assets afetou várias telas. A comparação dos retângulos permitiu revisar os sprites sem perder a referência de colisão. A execução local e a aba Checks oferecem evidências distintas. |
