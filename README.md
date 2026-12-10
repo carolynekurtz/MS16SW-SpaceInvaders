@@ -14,7 +14,7 @@ O objetivo do jogo é destruir os aliens com a sua nave e dessa forma impedir qu
 
 ## Manutenções da equipe
 
-O [registro das 20 solicitações de manutenção](docs/manutencoes.md) reúne o que cada integrante implementou, os itens previstos cuja entrega ainda precisa de confirmação e as estimativas da Entrega 5. O documento também traz as refatorações, a verificação dos controles e das colisões e um roteiro para a apresentação.
+O [registro das 20 solicitações de manutenção](docs/manutencoes.md) apresenta as contribuições de cada integrante, compara as horas previstas na Entrega 5 com o esforço real de cada atividade e inclui as mudanças adicionais realizadas ao longo do projeto.
 
 [Menu](docs/capturas/menu.png) · [Partida](docs/capturas/partida.png) · [Pausa](docs/capturas/pausa.png) · [Placar final](docs/capturas/placar-final.png)
 
